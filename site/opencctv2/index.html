@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenCCTV 2</title>
+<meta name="description" content="OpenCCTV 2: plug in any video source and any video analytic, wire them together in the browser, and watch every connection live.">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#eef7fa,#07222d);--ink:light-dark(#0a2531,#e3f2f7);--mut:light-dark(#46636e,#9dbfcb);
+  --panel:light-dark(#ffffff,#0e3442);--rule:light-dark(#b9d4de,#285565);--acc:light-dark(#c8005a,#ff5c9a)}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:980px;margin:0 auto;padding:clamp(32px,6vw,72px) max(5vw,18px) 40px}
+h1,h2{line-height:1.15;letter-spacing:-.015em;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,52px)}
+h2{font-size:clamp(22px,2.8vw,28px);margin:56px 0 12px}
+p{margin:0 0 14px;max-width:68ch}
+.lede{font-size:clamp(18px,2vw,21px);margin-top:14px;max-width:44ch}
+.status{display:inline-block;margin-top:6px;font-size:14px;color:var(--mut);border:1px solid var(--rule);border-radius:99px;padding:3px 12px}
+ul{padding-left:20px;margin:0 0 14px}
+li{margin-bottom:6px;max-width:68ch}
+a{color:inherit;text-underline-offset:2px}
+a:hover{color:var(--acc)}
+figure{margin:20px 0 8px}
+.dia{overflow-x:auto;background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:10px}
+.dia svg{display:block;width:100%;min-width:700px;height:auto;color:var(--ink)}
+figcaption{color:var(--mut);font-size:15px;margin-top:10px;max-width:80ch}
+svg text{font:12px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;fill:currentColor}
+svg .t{font-weight:600;font-size:13.5px}
+svg .s{font-size:11.5px;fill:var(--mut)}
+svg .g{font-weight:600;font-size:12px;fill:var(--mut)}
+svg .lb{font-size:11.5px;paint-order:stroke;stroke:var(--panel);stroke-width:5px;stroke-linejoin:round}
+code{font:14px ui-monospace,SFMono-Regular,Menlo,monospace}
+svg .lb.a{fill:var(--acc);font-weight:600}
+svg .box{fill:var(--panel);stroke:currentColor;stroke-width:1.2}
+svg .box.a{stroke:var(--acc);stroke-width:2.2}
+svg .grp{fill:none;stroke:var(--rule);stroke-width:1.2;stroke-dasharray:5 4}
+svg .ln{fill:none;stroke:currentColor;stroke-width:1.3}
+svg .ln.a{stroke:var(--acc);stroke-width:2.4}
+svg .ln.d{stroke-dasharray:5 4}
+svg .hd{fill:currentColor}
+svg .hd.a{fill:var(--acc)}
+svg .pv{fill:var(--acc)}
+svg .pe{fill:var(--panel);stroke:currentColor;stroke-width:1.3}
+.kinds{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:4px 28px;margin:18px 0 0;padding:0;list-style:none}
+.kinds li{border-top:2px solid var(--rule);padding-top:8px;font-size:15.5px}
+.kinds b{display:block;font-size:16px}
+.tbl{overflow-x:auto;margin:14px 0 18px}
+table{border-collapse:collapse;width:100%;font-size:15.5px}
+th,td{text-align:left;vertical-align:top;padding:10px 14px 10px 0;border-bottom:1px solid var(--rule)}
+th{font-size:13px;font-weight:600;color:var(--mut);letter-spacing:.02em}
+td:first-child{font-weight:600;white-space:nowrap}
+.roles{max-width:560px}
+.roles td:first-child{font-weight:400;white-space:normal}
+.roles td:last-child{font-weight:600}
+@media (max-width:640px){.cmp thead{display:none}.cmp tr{display:grid;padding:10px 0;border-bottom:1px solid var(--rule)}.cmp td{border:0;padding:3px 0;white-space:normal}.cmp td:not(:first-child)::before{content:attr(data-l) ": ";color:var(--mut);font-weight:600}}
+.credits{margin-top:56px;border-top:1px solid var(--rule);padding-top:8px}
+.credits h2{margin-top:28px}
+.people{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:0 28px}
+.note{font-size:15px;color:var(--mut);background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:14px 16px;margin-top:22px;max-width:none}
+footer{max-width:980px;margin:0 auto;padding:0 max(5vw,18px) 48px;font-size:14px;color:var(--mut)}
+@media (max-width:600px){body{font-size:16px}}
+</style>
+</head>
+<body>
+<main>
+
+<h1>OpenCCTV 2</h1>
+<p class="lede">Plug in any video source and any video analytic, wire them together in your browser, and watch every connection live.</p>
+<span class="status">Early development · open source · Apache-2.0</span>
+
+<h2>From OpenCCTV 1 to OpenCCTV 2</h2>
+<p>OpenCCTV 1 was built from 2014 to 2016 at the Vision and Graphics Lab of the Asian Institute of Technology (see <a href="#credits">credits</a>). OpenCCTV 2 keeps its goal: add any video source and any analytic as plugins, connect them, and manage it all from a web app. The three plugin roles carry straight over:</p>
+<div class="tbl"><table class="roles"><thead><tr><th>OpenCCTV 1 role</th><th>OpenCCTV 2 role</th></tr></thead><tbody>
+<tr><td>VMS connector</td><td>source plugin</td></tr>
+<tr><td>Analytic</td><td>analytic plugin</td></tr>
+<tr><td>Results app connector (the 2018 branch, never switched on)</td><td>sink plugin</td></tr>
+</tbody></table></div>
+<p>What changes is how the parts are built and connected:</p>
+<div class="tbl"><table class="cmp"><thead><tr><th></th><th>OpenCCTV 1 (2014–2016)</th><th>OpenCCTV 2</th></tr></thead><tbody>
+<tr><td>Plugins</td><td data-l="OpenCCTV 1">C++ <code>.so</code> libraries loaded into the server processes (<code>opencctv-server</code>, <code>analytic-server</code>)</td><td data-l="OpenCCTV 2">Containers in any language. A crash stays inside its own container</td></tr>
+<tr><td>Cameras</td><td data-l="OpenCCTV 1">One connector per VMS or camera type: Milestone, ZoneMinder, Hikvision, LILIN, and RTSP through libVLC</td><td data-l="OpenCCTV 2">Plain RTSP and ONVIF cameras need no code, because the media hub pulls them directly. Only unusual sources, such as Milestone, need a plugin</td></tr>
+<tr><td>Video between parts</td><td data-l="OpenCCTV 1">Frames decoded to JPEG and sent over ZeroMQ. Milestone used a closed-source frame grabber library</td><td data-l="OpenCCTV 2">H.264 streams end to end through MediaMTX, with no closed-source binaries</td></tr>
+<tr><td>Analytic output</td><td data-l="OpenCCTV 1">XML results only</td><td data-l="OpenCCTV 2">Results, plus optionally an annotated video stream</td></tr>
+<tr><td>Results</td><td data-l="OpenCCTV 1">XML into MySQL</td><td data-l="OpenCCTV 2">JSON events on NATS, sent to any sink and live to the browser</td></tr>
+<tr><td>Web app</td><td data-l="OpenCCTV 1">Rails 4 forms and static snapshots</td><td data-l="OpenCCTV 2">A graph editor where you draw pipelines, and any wire plays live over WebRTC</td></tr>
+<tr><td>Starting analytics</td><td data-l="OpenCCTV 1">Two daemons talking over ZeroMQ (the analytic starter on port 5555)</td><td data-l="OpenCCTV 2">One orchestrator that turns the drawn graph into containers and streams</td></tr>
+<tr><td>Development</td><td data-l="OpenCCTV 1">Real cameras or a VMS needed</td><td data-l="OpenCCTV 2">One <code>docker compose up</code> brings everything up, with simulated cameras</td></tr>
+</tbody></table></div>
+
+<h2>How it works</h2>
+<p>OpenCCTV 2 is built around three parts:</p>
+<ul>
+<li><b>Plugins are containers.</b> Each one is a video source, an analytic or a sink, written in any language. A C++ SDK, with Python to follow, handles the video plumbing.</li>
+<li><b>Video goes through one media hub.</b> Every connection is a named live stream on <a href="https://github.com/bluenviron/mediamtx">MediaMTX</a>, so the browser can play any of them over WebRTC, including an analytic's annotated output.</li>
+<li><b>Results travel as events.</b> Detections, counts and alerts go over <a href="https://nats.io">NATS</a> to sinks, and to the browser for live overlays.</li>
+</ul>
+<p>The control plane turns the graph you draw into running containers and streams.</p>
+
+<figure>
+<div class="dia">
+<svg viewBox="0 0 960 450" role="img" aria-label="Architecture. The control plane (web editor, API, orchestrator) starts plugin containers and creates streams on the media hub. Source plugins publish video to the hub; analytic plugins read video from it and publish annotated video back; browsers play any stream over WebRTC. Analytics send events over NATS to sink plugins and to the browser for overlays." xmlns="http://www.w3.org/2000/svg">
+<defs>
+<marker id="h1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="hd" d="M0,0L10,5L0,10z"/></marker>
+<marker id="h1a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="hd a" d="M0,0L10,5L0,10z"/></marker>
+</defs>
+<!-- control plane -->
+<rect class="grp" x="20" y="16" width="920" height="104" rx="10"/>
+<text class="g" x="34" y="36">CONTROL PLANE</text>
+<rect class="box" x="60" y="50" width="220" height="52" rx="7"/>
+<text class="t" x="170" y="72" text-anchor="middle">Web editor</text><text class="s" x="170" y="89" text-anchor="middle">draw graphs · watch streams</text>
+<rect class="box" x="370" y="50" width="220" height="52" rx="7"/>
+<text class="t" x="480" y="72" text-anchor="middle">API</text><text class="s" x="480" y="89" text-anchor="middle">graphs · plugin registry</text>
+<rect class="box" x="680" y="50" width="220" height="52" rx="7"/>
+<text class="t" x="790" y="72" text-anchor="middle">Orchestrator</text><text class="s" x="790" y="89" text-anchor="middle">graph → containers + streams</text>
+<line class="ln" x1="280" y1="76" x2="368" y2="76" marker-end="url(#h1)"/><text class="lb" x="324" y="70" text-anchor="middle">save</text>
+<line class="ln" x1="590" y1="76" x2="678" y2="76" marker-end="url(#h1)"/><text class="lb" x="634" y="70" text-anchor="middle">deploy</text>
+<!-- orchestrator actions -->
+<path class="ln d" d="M840,102 V146 H135 V168" marker-end="url(#h1)"/>
+<path class="ln d" d="M840,146 V168" marker-end="url(#h1)"/>
+<text class="lb" x="250" y="141" text-anchor="middle">starts plugin containers</text>
+<line class="ln" x1="730" y1="102" x2="602" y2="188" marker-end="url(#h1)"/>
+<text class="lb" x="672" y="166" text-anchor="middle">creates streams</text>
+<!-- sources -->
+<rect class="grp" x="20" y="170" width="230" height="140" rx="10"/>
+<text class="g" x="34" y="190">SOURCE PLUGINS</text>
+<rect class="box" x="35" y="202" width="200" height="40" rx="6"/>
+<text class="t" x="135" y="226" text-anchor="middle">IP cameras</text>
+<rect class="box" x="35" y="254" width="200" height="40" rx="6"/>
+<text class="t" x="135" y="278" text-anchor="middle">files · webcams · VMSes</text>
+<!-- hub -->
+<rect class="box a" x="330" y="196" width="300" height="96" rx="9"/>
+<text class="t" x="480" y="230" text-anchor="middle">Media hub · MediaMTX</text>
+<text class="s" x="480" y="250" text-anchor="middle">every connection is a live stream</text>
+<text class="s" x="480" y="268" text-anchor="middle">RTSP in and out · WebRTC to browsers</text>
+<!-- analytics -->
+<rect class="grp" x="710" y="170" width="230" height="140" rx="10"/>
+<text class="g" x="724" y="190">ANALYTIC PLUGINS</text>
+<rect class="box" x="725" y="202" width="200" height="40" rx="6"/>
+<text class="t" x="825" y="226" text-anchor="middle">person detector</text>
+<rect class="box" x="725" y="254" width="200" height="40" rx="6"/>
+<text class="t" x="825" y="278" text-anchor="middle">motion · blur · counting</text>
+<!-- video edges -->
+<line class="ln" x1="250" y1="244" x2="328" y2="244" marker-end="url(#h1)"/><text class="lb" x="289" y="238" text-anchor="middle">video</text>
+<line class="ln" x1="630" y1="222" x2="708" y2="222" marker-end="url(#h1)"/><text class="lb" x="669" y="216" text-anchor="middle">video</text>
+<line class="ln a" x1="708" y1="270" x2="632" y2="270" marker-end="url(#h1a)"/><text class="lb a" x="669" y="288" text-anchor="middle">annotated</text>
+<!-- bottom row -->
+<rect class="box" x="20" y="372" width="230" height="58" rx="7"/>
+<text class="t" x="135" y="396" text-anchor="middle">Browser</text><text class="s" x="135" y="413" text-anchor="middle">live video + overlays</text>
+<rect class="box" x="330" y="372" width="300" height="58" rx="7"/>
+<text class="t" x="480" y="396" text-anchor="middle">Event bus · NATS</text><text class="s" x="480" y="413" text-anchor="middle">detections · counts · alerts</text>
+<rect class="box" x="710" y="372" width="230" height="58" rx="7"/>
+<text class="t" x="825" y="396" text-anchor="middle">Sink plugins</text><text class="s" x="825" y="413" text-anchor="middle">webhook · database · recorder</text>
+<line class="ln a" x1="380" y1="292" x2="206" y2="370" marker-end="url(#h1a)"/><text class="lb a" x="300" y="338" text-anchor="middle">WebRTC</text>
+<line class="ln" x1="790" y1="310" x2="604" y2="370" marker-end="url(#h1)"/><text class="lb" x="700" y="346" text-anchor="middle">events</text>
+<line class="ln" x1="630" y1="401" x2="708" y2="401" marker-end="url(#h1)"/><text class="lb" x="669" y="395" text-anchor="middle">events</text>
+<line class="ln" x1="330" y1="401" x2="252" y2="401" marker-end="url(#h1)"/><text class="lb" x="291" y="395" text-anchor="middle">overlays</text>
+</svg>
+</div>
+<figcaption>The media hub carries all video, and the event bus carries all results. Pink marks video a person can watch: annotated output from analytics, and WebRTC to the browser.</figcaption>
+</figure>
+
+<h2>A pipeline is a graph you draw</h2>
+<p>Each box is a plugin and each wire is a stream. Video ports only connect to video ports, and event ports only to event ports. Analytics can chain, because an analytic's annotated output is just another stream.</p>
+
+<figure>
+<div class="dia">
+<svg viewBox="0 0 1000 290" role="img" aria-label="Example pipeline. A gate camera and a lobby video file feed a person detector. Its annotated video goes to a face blur and then a recorder; its detection events go to a webhook alert." xmlns="http://www.w3.org/2000/svg">
+<defs>
+<marker id="h2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="hd" d="M0,0L10,5L0,10z"/></marker>
+<marker id="h2a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="hd a" d="M0,0L10,5L0,10z"/></marker>
+</defs>
+<!-- wires (under nodes) -->
+<path class="ln a" d="M215,65 C270,65 270,150 323,150" marker-end="url(#h2a)"/>
+<path class="ln a" d="M215,215 C270,215 270,185 323,185" marker-end="url(#h2a)"/>
+<path class="ln a" d="M555,150 C610,150 600,65 653,65" marker-end="url(#h2a)"/>
+<text class="lb a" x="604" y="106" text-anchor="middle">annotated</text>
+<path class="ln d" d="M555,185 C610,185 600,225 653,225" marker-end="url(#h2)"/>
+<text class="lb" x="604" y="210" text-anchor="middle">detections</text>
+<path class="ln a" d="M835,65 L873,65" marker-end="url(#h2a)"/>
+<!-- nodes -->
+<rect class="box" x="30" y="30" width="180" height="70" rx="8"/>
+<text class="t" x="44" y="56">Gate camera</text><text class="s" x="44" y="74">source</text>
+<circle class="pv" cx="210" cy="65" r="5"/><text class="s" x="198" y="69" text-anchor="end">out</text>
+<rect class="box" x="30" y="180" width="180" height="70" rx="8"/>
+<text class="t" x="44" y="206">Lobby video file</text><text class="s" x="44" y="224">source</text>
+<circle class="pv" cx="210" cy="215" r="5"/><text class="s" x="198" y="219" text-anchor="end">out</text>
+<rect class="box" x="330" y="86" width="220" height="124" rx="8"/>
+<text class="t" x="344" y="110">Person detector</text><text class="s" x="344" y="127">analytic</text>
+<circle class="pv" cx="330" cy="150" r="5"/><circle class="pv" cx="330" cy="185" r="5"/>
+<text class="s" x="342" y="154">cam</text><text class="s" x="342" y="189">cam</text>
+<circle class="pv" cx="550" cy="150" r="5"/><text class="s" x="538" y="154" text-anchor="end">annotated</text>
+<circle class="pe" cx="550" cy="185" r="5"/><text class="s" x="538" y="189" text-anchor="end">detections</text>
+<rect class="box" x="660" y="30" width="175" height="70" rx="8"/>
+<text class="t" x="674" y="56">Face blur</text><text class="s" x="674" y="74">analytic</text>
+<circle class="pv" cx="660" cy="65" r="5"/><circle class="pv" cx="835" cy="65" r="5"/>
+<rect class="box" x="880" y="30" width="100" height="70" rx="8"/>
+<text class="t" x="894" y="56">Recorder</text><text class="s" x="894" y="74">sink</text>
+<circle class="pv" cx="880" cy="65" r="5"/>
+<rect class="box" x="660" y="190" width="175" height="70" rx="8"/>
+<text class="t" x="674" y="216">Webhook alert</text><text class="s" x="674" y="234">sink</text>
+<circle class="pe" cx="660" cy="225" r="5"/>
+<text class="lb a" x="808" y="146" text-anchor="middle">▶ click any pink wire to watch it live</text>
+</svg>
+</div>
+<figcaption>Solid pink wires are video streams; dashed wires are events. Filled ports are video, and hollow ports are events.</figcaption>
+</figure>
+
+<ul class="kinds">
+<li><b>Sources</b>Bring video in. Plain RTSP or ONVIF cameras need no code, because the media hub pulls them directly.</li>
+<li><b>Analytics</b>Read video and produce events, annotated video or both.</li>
+<li><b>Sinks</b>Act on results: a webhook, a database, an MQTT bridge or a recorder.</li>
+</ul>
+
+<section class="credits" id="credits">
+<h2>Credits</h2>
+<p>OpenCCTV began in 2014 at the <b>Vision and Graphics Lab (VGL)</b> of the <b>Asian Institute of Technology (AIT)</b>, Thailand, in the Computer Science and Information Management (CSIM) department. It was built in collaboration with <b>NECTEC</b> and funded by <b>NSTDA</b>. In June 2015 the lab ran an OpenCCTV workshop at AIT. The OpenCCTV 1 code is in this organisation: <a href="https://github.com/ait-vgl">github.com/ait-vgl</a>.</p>
+<div class="people">
+<div>
+<p><b>Project leads</b></p>
+<ul>
+<li>Dr. Matthew N. Dailey, principal investigator, AIT VGL</li>
+<li>Prof. Mongkol Ekpanyapong, co-investigator, AIT</li>
+<li>Supakorn Siddhichai, co-investigator, NECTEC</li>
+</ul>
+</div>
+<div>
+<p><b>Team</b></p>
+<ul>
+<li><a href="https://github.com/tisserapac">Anjana Tissera</a></li>
+<li><a href="https://github.com/sirivy">Jednipat</a></li>
+<li><a href="https://github.com/lakinduboteju">Lakindu Boteju</a></li>
+<li><a href="https://github.com/sornrak-kp">Sornrak Klaypu</a></li>
+<li>and everyone else who contributed to OpenCCTV</li>
+</ul>
+</div>
+</div>
+<p class="note">OpenCCTV 2 is an independent, non-profit open-source project with no funding, started by a former VGL research assistant. It lives in the ait-vgl organisation as a tribute to the lab and the people who made OpenCCTV possible. It is not an official AIT project. It is a fresh rewrite and contains no OpenCCTV 1 code. If AIT or the original project leads would prefer it to move out of this organisation, please email <a href="mailto:lakinduboteju@gmail.com">lakinduboteju@gmail.com</a>.</p>
+</section>
+
+</main>
+<footer>OpenCCTV 2 · Apache-2.0 · The source code will be published in this organisation when it is ready.</footer>
+</body>
+</html>
